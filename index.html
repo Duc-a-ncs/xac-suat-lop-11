@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đề Kiểm Tra Xác Suất Lớp 11 - Online</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .math-text { font-size: 1.05rem; }
+        .radio-custom:checked + label { border-color: #3b82f6; background-color: #eff6ff; }
+        .solution-box { display: none; }
+        .show-solution .solution-box { display: block; }
+        
+        /* Custom modal styles */
+        .modal-overlay { background-color: rgba(0, 0, 0, 0.5); backdrop-filter: blur(2px); }
+        .tf-table th, .tf-table td { border: 1px solid #e5e7eb; padding: 0.75rem; text-align: center; }
+        .tf-table th:first-child, .tf-table td:first-child { text-align: left; }
+        
+        input[type="text"].correct-input { border-color: #10b981; background-color: #d1fae5; }
+        input[type="text"].wrong-input { border-color: #ef4444; background-color: #fee2e2; }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-40">
+        <div class="max-w-5xl mx-auto px-4 py-4 flex justify-between items-center">
+            <h1 class="text-xl md:text-2xl font-bold text-blue-700">Đề Thi Trắc Nghiệm: Xác Suất - Toán 11</h1>
+            <div id="score-display" class="hidden text-lg font-bold text-green-600 bg-green-100 px-4 py-2 rounded-lg">
+                Điểm: <span id="final-score">0</span> / 26.25
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-5xl mx-auto px-4 py-8">
+        <div id="quiz-container" class="bg-white rounded-xl shadow-md p-6 md:p-10">
+            <!-- Questions will be injected here -->
+        </div>
+
+        <div class="mt-8 flex justify-center pb-12">
+            <button id="btn-submit" onclick="showModal()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-full shadow-lg transition transform hover:scale-105 text-lg">
+                Kết thúc & Nộp bài
+            </button>
+        </div>
+    </main>
+
+    <!-- Custom Modal -->
+    <div id="submit-modal" class="fixed inset-0 z-50 flex items-center justify-center modal-overlay hidden">
+        <div class="bg-white rounded-lg p-6 max-w-sm w-full mx-4 shadow-2xl">
+            <h3 class="text-xl font-bold mb-4 text-gray-800">Xác nhận nộp bài</h3>
+            <p class="text-gray-600 mb-6">Bạn có chắc chắn muốn kết thúc bài thi? Sau khi nộp, bạn sẽ không thể sửa lại đáp án và sẽ được xem điểm cùng lời giải chi tiết.</p>
+            <div class="flex justify-end space-x-3">
+                <button onclick="hideModal()" class="px-4 py-2 bg-gray-200 text-gray-800 rounded hover:bg-gray-300 font-medium transition">Hủy</button>
+                <button onclick="submitQuiz()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 font-medium transition">Nộp bài</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const quizData = {
+            partA: [
+                {
+                    id: 1, text: "Cho hai biến cố A và B, nếu việc xảy ra hay không xảy ra của biến cố A không làm ảnh hưởng tới xác suất xảy ra của biến cố B thì hai biến cố A và B được gọi là",
+                    options: ["A. Xung khắc.", "B. Đối nhau.", "C. Độc lập.", "D. Hợp nhau."],
+                    correct: 2, sol: "Theo định nghĩa, hai biến cố A và B độc lập nếu việc xảy ra hay không xảy ra của biến cố này không ảnh hưởng đến xác suất xảy ra của biến cố kia."
+                },
+                {
+                    id: 2, text: "Hai biến cố A và B được gọi là xung khắc khi và chỉ khi",
+                    options: ["Α. $A\\cup B=\\Omega$.", "B. $A\\cap B=\\emptyset$.", "C. $A\\cap B=\\Omega$.", "D. $A\\cup B=\\emptyset$."],
+                    correct: 1, sol: "Hai biến cố xung khắc là hai biến cố không thể đồng thời xảy ra trong cùng một phép thử. Do đó tập hợp biến cố giao của chúng là tập rỗng ($A\\cap B=\\emptyset$)."
+                },
+                {
+                    id: 3, text: "An và Bình mỗi người gieo một con xúc xắc cân đối và đồng chất. Gọi A là biến cố “An gieo được mặt có số lẻ chấm”, biến cố nào sau đây vừa độc lập với biến cố A vừa có số phần tử bằng với số phần tử của biến cố A?",
+                    options: ["A. An gieo được mặt 2 chấm.", "B. An gieo được mặt 3 chấm.", "C. Bình gieo được mặt 3 chấm.", "D. Bình gieo được mặt có số lẻ chấm."],
+                    correct: 3, sol: "A = {1, 3, 5} $\\Rightarrow n(A) = 3$. Biến cố của Bình gieo hoàn toàn độc lập với An. Biến cố 'Bình gieo được mặt có số lẻ chấm' = {1, 3, 5} có 3 phần tử, thoả mãn cả 2 điều kiện."
+                },
+                {
+                    id: 4, text: "Một hộp chứa 15 tấm thẻ cùng loại được đánh số từ 1 đến 15. Chọn ra ngẫu nhiên 1 thẻ từ hộp. Gọi A là biến cố “Số ghi trên thẻ được chọn là số lẻ”, biến cố nào sau đây là biến cố xung khắc với biến cố A?",
+                    options: ["A. Số ghi trên thẻ được chọn nhỏ hơn 10.", "B. Số ghi trên thẻ được chọn chia hết cho 3.", "C. Số ghi trên thẻ được chọn chia hết cho 5.", "D. Số ghi trên thẻ được chọn chia hết cho 4."],
+                    correct: 3, sol: "A là tập các số lẻ. Biến cố chia hết cho 4 (gồm 4, 8, 12) toàn là số chẵn. Giao của 2 biến cố này là rỗng, nên chúng xung khắc."
+                },
+                {
+                    id: 5, text: "Gieo một con xúc xắc cân đối và đồng chất 2 lần. Xét các biến cố:<br>A : “Số chấm xuất hiện trong hai lần gieo đều là số lẻ”.<br>B: “Số chấm xuất hiện trong hai lần gieo đều là số chẵn”.<br>C: “Số chấm xuất hiện trong lần gieo thứ nhất là 2\".<br>Khẳng định nào sau đây là sai?",
+                    options: ["A. Hai biến cố A và B xung khắc.", "B. Hai biến cố A và C xung khắc.", "C. Hai biến cố B và C không xung khắc.", "D. Hai biến cố B và C xung khắc."],
+                    correct: 3, sol: "Tập hợp B chứa (2,2), (2,4), (2,6). Tập hợp C chứa (2,1), (2,2),..., (2,6). Giao của B và C là {(2,2), (2,4), (2,6)} $\\neq \\emptyset$. Nên B và C không xung khắc. Khẳng định D nói B và C xung khắc là SAI."
+                },
+                {
+                    id: 6, text: "Một đội văn nghệ có 4 học sinh nam và 5 học sinh nữ. Giáo viên phụ trách đội muốn chọn ra một đội tốp ca gồm 3 học sinh sao cho có cả nam và nữ cùng tham gia. Giáo viên phụ trách đội có bao nhiêu cách chọn một đội tốp ca như vậy?",
+                    options: ["A. 30", "B. 40", "C. 70", "D. 80"],
+                    correct: 2, sol: "Trường hợp 1 (1 nam, 2 nữ): $C_{4}^{1} \\times C_{5}^{2} = 4 \\times 10 = 40$.<br>Trường hợp 2 (2 nam, 1 nữ): $C_{4}^{2} \\times C_{5}^{1} = 6 \\times 5 = 30$.<br>Tổng cộng: 40 + 30 = 70 cách."
+                },
+                {
+                    id: 7, text: "Một hộp có 5 quả cầu xanh khác nhau và 6 quả cầu trắng khác nhau. Lấy ngẫu nhiên đồng thời 2 quả cầu. Có bao nhiêu cách lấy ra hai quả cầu cùng màu?",
+                    options: ["A. 10", "B. 15", "C. 25", "D. 55"],
+                    correct: 2, sol: "Lấy 2 quả cùng màu xanh: $C_{5}^{2} = 10$ cách.<br>Lấy 2 quả cùng màu trắng: $C_{6}^{2} = 15$ cách.<br>Tổng cộng: $10 + 15 = 25$ cách."
+                },
+                {
+                    id: 8, text: "Lớp có 44 học sinh gồm 24 học sinh giỏi và 20 học sinh khá. Thầy giáo chủ nhiệm cần chọn ngẫu nhiên trong lớp một nhóm gồm 3 học sinh để kiểm tra kiến thức cũ. Có bao nhiêu cách chọn 3 bạn mà số học sinh giỏi nhiều hơn học sinh khá.",
+                    options: ["A. 7544", "B. 3456", "C. 4725", "D. 7445"],
+                    correct: 0, sol: "Số HS giỏi > số HS khá trong 3 bạn, có 2 TH:<br>- TH1: 2 Giỏi, 1 Khá = $C_{24}^{2} \\times C_{20}^{1} = 276 \\times 20 = 5520$.<br>- TH2: 3 Giỏi, 0 Khá = $C_{24}^{3} = 2024$.<br>Tổng cộng: $5520 + 2024 = 7544$ cách."
+                },
+                {
+                    id: 9, text: "Gieo 2 con xúc xắc cân đối và đồng chất. Có bao nhiêu khả năng để \"Tổng số chấm xuất hiện trên hai con xúc xắc chia hết cho 5\"",
+                    options: ["A. 3", "B. 7", "C. 4", "D. 5"],
+                    correct: 1, sol: "Tổng số chấm có thể chia hết cho 5 là 5 hoặc 10.<br>- Tổng bằng 5: (1,4), (2,3), (3,2), (4,1) -> 4 kết quả.<br>- Tổng bằng 10: (4,6), (5,5), (6,4) -> 3 kết quả.<br>Tổng số khả năng: 4 + 3 = 7."
+                },
+                {
+                    id: 10, text: "Trên kệ sách có 8 sách Toán và 6 sách Văn. Lấy lần lượt 3 cuốn sách mà không để lại trên kệ. Có bao nhiêu cách để chọn được ít nhất hai cuốn sách Toán?",
+                    options: ["A. 1344", "B. 1626", "C. 7123", "D. 1567"],
+                    correct: 0, sol: "Vì lấy LẦN LƯỢT nên có xét đến thứ tự (Chỉnh hợp).<br>TH1 (2 Toán, 1 Văn): Có 3 vị trí cho sách Văn. Sách Văn có $A_6^1$ cách. Sách Toán có $A_8^2$ cách. Tổng TH1: $3 \\times 6 \\times (8 \\times 7) = 1008$ cách.<br>TH2 (3 Toán): $A_8^3 = 8 \\times 7 \\times 6 = 336$ cách.<br>Tổng: 1008 + 336 = 1344 cách."
+                },
+                {
+                    id: 11, text: "Gieo một con xúc xắc cân đối, đồng chất hai lần liên tiếp. Xét các biến cố:<br>A: “số chấm xuất hiện ở lần gieo thứ nhất là số lẻ”<br>B: “số chấm xuất hiện ở lần gieo thứ hai là số chẵn”.<br>Phát biểu nào sau đây là đúng?",
+                    options: [
+                        "A. Biến cố giao của hai biến cố A, B là “số chấm xuất hiện ở lần gieo thứ nhất là số lẻ hoặc số chấm xuất hiện ở lần gieo thứ hai là số lẻ”.", 
+                        "B. Số phần tử của biến cố A giao B là 9.", 
+                        "C. Biến cố giao của hai biến cố A và B là “tích số chấm xuất hiện ở hai lần gieo là số lẻ”.", 
+                        "D. Số phần tử của biến cố A giao B là 18."
+                    ],
+                    correct: 1, sol: "Biến cố giao AB: 'Lần 1 lẻ VÀ Lần 2 chẵn'. Số kết quả lần 1 lẻ là 3 {1,3,5}. Số kết quả lần 2 chẵn là 3 {2,4,6}. Theo quy tắc nhân, số phần tử của AB = $3 \\times 3 = 9$."
+                },
+                {
+                    id: 12, text: "Cho A và B là hai biến cố. Biết $P(\\overline{A})=0,7$; $P(B)=0,3$; $P(AB)=0,21$. Mệnh đề nào đúng?",
+                    options: ["A. A và B là hai biến cố xung khắc.", "B. A và B là hai biến cố đối.", "C. A và B là hai biến cố độc lập.", "D. A và B là hai biến cố không độc lập."],
+                    correct: 2, sol: "Ta có $P(\\overline{A}) = 0,7 \\Rightarrow P(A) = 1 - 0,7 = 0,3$.<br>Mặt khác: $P(A) \\times P(B) = 0,3 \\times 0,7 = 0,21 = P(AB)$.<br>Vì $P(AB) = P(A)P(B)$ nên A và B là hai biến cố độc lập."
+                },
+                {
+                    id: 13, text: "Một chiếc máy có hai động cơ I và II chạy độc lập nhau. Khả năng để động cơ I và II hoạt động tốt trong ngày lần lượt tương ứng là 75% và 85%. Xác suất để có đúng một động cơ hoạt động không tốt trong ngày là",
+                    options: ["A. 0,625.", "B. 0,325.", "C. 0,425.", "D. 0,525."],
+                    correct: 1, sol: "P(Đúng 1 động cơ không tốt) = P(I tốt)×P(II hỏng) + P(I hỏng)×P(II tốt) <br>= $0,75 \\times (1 - 0,85) + (1 - 0,75) \\times 0,85$<br>= $0,75 \\times 0,15 + 0,25 \\times 0,85 = 0,1125 + 0,2125 = 0,325$."
+                },
+                {
+                    id: 14, text: "Gieo một con xúc xắc cân đối, đồng chất hai lần liên tiếp. Xét các biến cố:<br>A: “Tổng số chấm ở hai lần gieo bằng 8\"<br>B: “Số chấm xuất hiện ở lần gieo thứ hai là số chẵn”.<br>Xác suất của biến cố AB là",
+                    options: ["A. $\\frac{1}{12}$", "B. $\\frac{1}{18}$", "C. $\\frac{1}{2}$", "D. $\\frac{1}{3}$"],
+                    correct: 0, sol: "Các kết quả của biến cố A: {(2,6), (3,5), (4,4), (5,3), (6,2)} (5 kết quả).<br>Để thuộc biến cố B thì lần thứ hai phải chẵn. Trong các kết quả của A, thỏa mãn lần 2 chẵn là {(2,6), (4,4), (6,2)} (3 kết quả).<br>$n(AB) = 3$. Tổng số không gian mẫu là $6 \\times 6 = 36$.<br>$P(AB) = \\frac{3}{36} = \\frac{1}{12}$."
+                },
+                {
+                    id: 15, text: "Xác suất sinh con trai trong mỗi lần sinh là 0,51. Tính xác suất sao cho trong bốn lần sinh có ít nhất 1 lần là con trai (mỗi lần sinh 1 con).",
+                    options: ["A. 0,84.", "B. 0,74.", "C. 0,94.", "D. 0,64."],
+                    correct: 2, sol: "Xác suất sinh con gái = $1 - 0,51 = 0,49$.<br>Biến cố đối: 4 lần đều là con gái. $P(4 G) = (0,49)^4 \\approx 0,0576$.<br>Xác suất ít nhất 1 trai = $1 - 0,0576 = 0,9424 \\approx 0,94$."
+                },
+                {
+                    id: 16, text: "Chọn khẳng định sai trong các khẳng định sau:",
+                    options: [
+                        "A. Hai biến cố A và B gọi là xung khắc nếu $AB=\\emptyset$", 
+                        "B. Nếu $AB=\\emptyset$ thì $A=B$", 
+                        "C. Nếu $A=B$ thì $AB=A$ (hoặc đề in lỗi, mặc định B sai rõ ràng)", 
+                        "D. Hai biến cố A và $\\overline{A}$ gọi là xung khắc."
+                    ],
+                    correct: 1, sol: "Nếu $AB = \\emptyset$ thì A và B không có phần tử chung (xung khắc). Từ điều kiện này không thể suy ra A = B được (Ví dụ A={1}, B={2} thì AB=rỗng nhưng A khác B). Nên khẳng định B là sai."
+                },
+                {
+                    id: 17, text: "Gieo một con xúc sắc cân đối đồng chất 2 lần. Gọi A là biến cố “Tổng số chấm 2 lần gieo là 5”, B là biến cố “Tích số chấm 2 lần gieo là 6\", C là biến cố “Lần gieo thứ nhất xuất hiện mặt 2 chấm”. Khẳng định nào sau đây là sai?",
+                    options: [
+                        "A. $A=\\{(1;4),(2;3),(3;2),(4;1)\\}$", 
+                        "B. $B=\\{(1;6),(2;3),(3;2),(6;1)\\}$", 
+                        "C. $C=\\{(2;1),(2;2),(2;3),(2;4),(2;5),(2;6)\\}$", 
+                        "D. $AC=\\{(2;3),(3;2)\\}$"
+                    ],
+                    correct: 3, sol: "Tập hợp $AC$ (giao của A và C) là các phần tử vừa thuộc A vừa thuộc C. Trong A, phần tử có lần gieo 1 xuất hiện mặt 2 chấm duy nhất là (2,3). Nên $AC = \\{(2;3)\\}$. Khẳng định D chứa thêm (3;2) là sai."
+                },
+                {
+                    id: 18, text: "Cho A, B là hai biến độc lập với nhau, biết $P(A)=0,4$; $P(B)=0,3$. Khi đó $P(AB)$ bằng",
+                    options: ["A. 0,1.", "B. 0,12.", "C. 0,58.", "D. 0,7."],
+                    correct: 1, sol: "Do A và B độc lập, $P(AB) = P(A) \\times P(B) = 0,4 \\times 0,3 = 0,12$."
+                },
+                {
+                    id: 19, text: "Hai xạ thủ cùng bắn vào bia. Xác suất người thứ nhất bắn trúng là 80%. Xác suất người thứ hai bắn trúng là 70%. Xác suất để cả hai người cùng bắn trúng là:",
+                    options: ["A. 56%.", "B. 32,6%.", "C. 60%.", "D. 50%."],
+                    correct: 0, sol: "Việc bắn của hai người là độc lập.<br>$P = 0,8 \\times 0,7 = 0,56 = 56\\%$."
+                },
+                {
+                    id: 20, text: "Một chiếc máy có hai động cơ I và II hoạt động độc lập với nhau. Xác suất để động cơ I và II chạy tốt lần lượt là 0,8 và 0,7. Tính xác suất để ít nhất một động cơ chạy tốt?",
+                    options: ["A. 0,56.", "B. 0,06.", "C. 0,94", "D. 0,384."],
+                    correct: 2, sol: "Xác suất cả 2 động cơ cùng hỏng: $(1-0,8) \\times (1-0,7) = 0,2 \\times 0,3 = 0,06$.<br>Xác suất ít nhất 1 máy tốt = $1 - 0,06 = 0,94$."
+                },
+                {
+                    id: 21, text: "Có ba vận động viên cùng thi chạy vượt rào. Xác suất để ba vận động viên này vượt qua được rào lần lượt là 0,9; 0,8; 0,7. Tìm xác suất để cả ba vận động viên vượt qua được rào.",
+                    options: ["A. $P=0,398$.", "B. $P=0,994$", "C. $P=0,504$.", "D. $P=0,72$."],
+                    correct: 2, sol: "Xác suất cả 3 vượt qua được rào (các biến cố độc lập):<br>$P = 0,9 \\times 0,8 \\times 0,7 = 0,504$."
+                },
+                {
+                    id: 22, text: "Một người có một chùm chìa khóa gồm 9 chiếc, bề ngoài của chúng giống hệt nhau và chỉ có đúng hai chiếc mở được cửa nhà. Người đó thử ngẫu nhiên từng chìa. Xác suất để mở được cửa trong lần mở thứ ba là?",
+                    options: ["A. $\\frac{14}{81}$", "B. $\\frac{7}{81}$", "C. $\\frac{1}{6}$", "D. $\\frac{2}{7}$"],
+                    correct: 2, sol: "Thử từng chìa và không mở được tức là loại bỏ chìa sai (chọn không hoàn lại).<br>Để mở được ở lần 3 $\\Rightarrow$ Lần 1 sai, Lần 2 sai, Lần 3 đúng.<br>$P = \\frac{7}{9} \\times \\frac{6}{8} \\times \\frac{2}{7} = \\frac{1}{6}$."
+                },
+                {
+                    id: 23, text: "Ba xạ thủ độc lập cùng bắn vào 1 tấm bia. Biết rằng xác suất bắn trúng mục tiêu của ba người đó lần lượt là 0,7;0,6;0,5. Tính xác suất để có ít nhất một xạ thủ bắn trúng.",
+                    options: ["A. 0,8.", "B. 0,94.", "C. 0,45.", "D. 0,75."],
+                    correct: 1, sol: "Xác suất cả 3 cùng trượt là: $(1-0,7) \\times (1-0,6) \\times (1-0,5) = 0,3 \\times 0,4 \\times 0,5 = 0,06$.<br>Xác suất ít nhất 1 người trúng: $1 - 0,06 = 0,94$."
+                },
+                {
+                    id: 24, text: "Một đề thi trắc nghiệm gồm 50 câu, mỗi câu có 4 phương án trả lời trong đó chỉ có 1 phương án đúng, mỗi câu trả lời đúng được 0,2 điểm. Một thí sinh làm bài bằng cách chọn ngẫu nhiên 1 trong 4 phương án ở mỗi câu. Tính xác suất để thí sinh đó được 6 điểm.",
+                    options: ["A. $0,25^{30}.$", "B. $1-0,25^{20}.0,75^{30}$.", "C. $0,25^{20}.0,75^{30}$.", "D. $0,25^{30}.0,75^{20}$."],
+                    correct: 3, sol: "6 điểm tương ứng với làm đúng $6 / 0,2 = 30$ câu (và sai 20 câu).<br>Công thức đúng chuẩn là Bernoulli: $C_{50}^{30} (0,25)^{30} (0,75)^{20}$. Trong các đáp án của đề, đáp án D biểu diễn xác suất của 1 nhánh kết quả duy nhất thỏa mãn (nếu không xét tổ hợp). Chọn đáp án gần nhất là D."
+                },
+                {
+                    id: 25, text: "Một đề thi trắc nghiệm gồm 50 câu, mỗi câu có 4 phương án trả lời trong đó chỉ có 1 phương án đúng, mỗi câu trả lời đúng được 0,2 điểm. Một thí sinh làm bài bằng cách chọn ngẫu nhiên một trong 4 phương án ở mỗi câu. Tính xác suất để thí sinh đó được 8 điểm.",
+                    options: [
+                        "A. $P=(\\frac{1}{4})^{10}.(\\frac{3}{4})^{40}.$", 
+                        "B. $P=(\\frac{1}{4})^{40}.(\\frac{3}{4})^{10}.$", 
+                        "C. $P=C_{50}^{40}.(\\frac{1}{4})^{40}.(\\frac{3}{4})^{10}.$", 
+                        "D. $P=C_{50}^{10}\\cdot(\\frac{1}{4})^{40}.(\\frac{3}{4})^{10}$"
+                    ],
+                    correct: 3, sol: "Để được 8 điểm thì cần trả lời đúng: $8 / 0,2 = 40$ câu. Và sai 10 câu.<br>Xác suất là $C_{50}^{40} \\times (1/4)^{40} \\times (3/4)^{10}$. (Lưu ý $C_{50}^{40} = C_{50}^{10}$, đáp án D viết theo $C_{50}^{10}$ hoàn toàn chính xác)."
+                }
+            ],
+            partB: [
+                {
+                    id: 26, 
+                    text: "Cho A và B là hai biến cố liên quan cùng một phép thử T. Khi đó:",
+                    statements: [
+                        { id: 'a', t: "Nếu A và B là hai biến cố xung khắc thì $P(A\\cup B)=P(A)+P(B)$.", ans: 'D' },
+                        { id: 'b', t: "Nếu A và B là hai biến cố độc lập thì $P(AB)=P(A).P(B)$", ans: 'D' },
+                        { id: 'c', t: "Hai biến cố xung khắc là hai biến cố đối", ans: 'S' },
+                        { id: 'd', t: "Hai biến cố đối là hai biến cố xung khắc", ans: 'D' }
+                    ],
+                    sol: "(a) Đúng (Định lý cộng). (b) Đúng (Định lý nhân). (c) Sai, hai biến cố xung khắc chỉ cần không giao nhau, chưa chắc hợp lại đã bằng Omega. (d) Đúng, hai biến cố đối không có điểm chung nên chúng xung khắc."
+                },
+                {
+                    id: 27, 
+                    text: "Có hai chuồng nuôi gà. Chuồng I có 5 con gà trống và 10 con gà mái. Chuồng II có 3 con gà mái và 7 con gà trống. Từ mỗi chuồng bắt ngẫu nhiên một con gà. Gọi A là biến cố: “bắt được gà mái từ chuồng I\"; B là biến cố: “bắt được gà trống từ chuồng II\"; Khi đó:",
+                    statements: [
+                        { id: 'a', t: "$n(A)=10$", ans: 'D' },
+                        { id: 'b', t: "$n(B)=5$", ans: 'S' },
+                        { id: 'c', t: "$P(A)=\\frac{1}{3}$ và $P(B)=\\frac{7}{10}$", ans: 'S' },
+                        { id: 'd', t: "Hai biến cố A và B là độc lập", ans: 'D' }
+                    ],
+                    sol: "Chuồng I có 15 con, Chuồng II có 10 con. <br>(a) Số gà mái chuồng I là 10 $\\Rightarrow n(A)=10$ (Đúng).<br>(b) Số gà trống chuồng II là 7 $\\Rightarrow n(B)=7$ (Sai).<br>(c) $P(A) = 10/15 = 2/3$, đề nói 1/3 (Sai).<br>(d) Bắt gà ở 2 chuồng khác nhau không ảnh hưởng tới nhau $\\Rightarrow$ Độc lập (Đúng)."
+                },
+                {
+                    id: 28, 
+                    text: "Một hộp đựng 20 tấm thẻ cùng loại được đánh số từ 1 đến 20. Rút ngẫu nhiên một tấm thẻ trong hộp. Gọi A là biến cố: “Số chia hết cho 4\"; B là biến cố: “Số nguyên tố\". C là biến cố: “Số chia hết cho 6\". Khi đó:",
+                    statements: [
+                        { id: 'a', t: "$A=\\{4;8;12;16;20\\}$, $B=\\{3;5;7;11;13;17;19\\}$; $C=\\{6;12;18\\}$", ans: 'S' },
+                        { id: 'b', t: "A và B là hai biến cố xung khắc.", ans: 'D' },
+                        { id: 'c', t: "B và C là hai biến cố xung khắc.", ans: 'D' },
+                        { id: 'd', t: "A và C là hai biến cố xung khắc.", ans: 'S' }
+                    ],
+                    sol: "(a) Tập B là số nguyên tố thiếu số 2, nên Sai.<br>(b) Số nguyên tố không chia hết cho 4 (vì chẵn duy nhất là 2) $\\Rightarrow$ Xung khắc (Đúng).<br>(c) Số nguyên tố không chia hết cho 6 $\\Rightarrow$ Xung khắc (Đúng).<br>(d) Tập A và C có phần tử chung là 12 $\\Rightarrow$ Không xung khắc (Sai)."
+                },
+                {
+                    id: 29, 
+                    text: "Một hộp đựng 15 tấm thẻ cùng loại được đánh số từ 1 đến 15. Rút 1 thẻ. Gọi A = “Số nhỏ hơn 9\", B = “Số nguyên tố nhỏ hơn 10\" và C = “Số chẵn”. Khi đó:",
+                    statements: [
+                        { id: 'a', t: "AB là biến cố “Số ghi trên tấm thẻ là số nguyên tố nhỏ hơn 10\".", ans: 'D' },
+                        { id: 'b', t: "BC là biến cố “Số ghi trên tấm thẻ là số chẵn\".", ans: 'S' },
+                        { id: 'c', t: "Số kết quả thuận lợi cho biến cố AB là 4.", ans: 'D' },
+                        { id: 'd', t: "Không có kết quả thuận lợi cho biến cố BC.", ans: 'S' }
+                    ],
+                    sol: "A={1..8}. B={2,3,5,7}. C={2,4,6,8,10,12,14}.<br>(a) $AB = A \\cap B = \\{2,3,5,7\\} = B$, Đúng.<br>(b) $BC = B \\cap C = \\{2\\}$, biến cố số chẵn là C, BC không phải C, Sai.<br>(c) AB có 4 phần tử, Đúng.<br>(d) BC = {2} tức là có 1 kết quả, nói không có là Sai."
+                },
+                {
+                    id: 30, 
+                    text: "Cho A và B là hai biến cố độc lập với nhau. Biết $P(A)=0,4$ và $P(B)=0,6$. Khi đó:",
+                    statements: [
+                        { id: 'a', t: "$P(AB)=0,24$", ans: 'D' },
+                        { id: 'b', t: "$P(A\\overline{B})=0,16$", ans: 'D' },
+                        { id: 'c', t: "$P(\\overline{A}\\overline{B})=0,24$", ans: 'D' },
+                        { id: 'd', t: "$P(\\overline{A}B)=0,24$", ans: 'S' }
+                    ],
+                    sol: "(a) $P(AB) = 0,4 \\times 0,6 = 0,24$ (Đúng).<br>(b) $P(A\\overline{B}) = P(A) \\times P(\\overline{B}) = 0,4 \\times (1-0,6) = 0,16$ (Đúng).<br>(c) $P(\\overline{A}\\overline{B}) = (1-0,4) \\times (1-0,6) = 0,6 \\times 0,4 = 0,24$ (Đúng).<br>(d) $P(\\overline{A}B) = 0,6 \\times 0,6 = 0,36 \\neq 0,24$ (Sai)."
+                },
+                {
+                    id: 31, 
+                    text: "Một người gieo một xúc xắc ghi số chấm, sau đó chọn 1 lá bài từ bộ 52 lá. Tính xác suất để:",
+                    statements: [
+                        { id: 'a', t: "Gọi A: \"Số chấm lớn nhất\", khi đó: $P(A)=\\frac{1}{6}$", ans: 'D' },
+                        { id: 'b', t: "Gọi B: \"Chọn được một lá bài tây\", khi đó: $P(B)=\\frac{3}{13}$", ans: 'D' },
+                        { id: 'c', t: "Xác suất để số chấm lớn nhất và chọn được một bài tây bằng: $\\frac{1}{26}$", ans: 'D' },
+                        { id: 'd', t: "Xác suất để số chấm xúc xắc và số của lá bài giống nhau bằng: $\\frac{1}{16}$", ans: 'S' }
+                    ],
+                    sol: "(a) Xúc xắc có 1 mặt 6 chấm, $P(A)=1/6$ (Đúng).<br>(b) Bài tây (J, Q, K) có 12 lá. $P(B)=12/52=3/13$ (Đúng).<br>(c) P(A và B) = $1/6 \\times 3/13 = 1/26$ (Đúng).<br>(d) Số chấm (1..6), bài giống (A..6) có $6 \\times 4 = 24$ lá. $P = 24 / (6 \\times 52) = 1/13 \\neq 1/16$ (Sai)."
+                },
+                {
+                    id: 32, 
+                    text: "Hệ thống I gồm 2 bóng mắc nối tiếp, hệ II gồm 2 bóng mắc song song. Khả năng hỏng mỗi bóng sau 6h là 0,15. Xác suất để:",
+                    statements: [
+                        { id: 'a', t: "Hệ thống II bị hỏng bằng: 0,0225", ans: 'D' },
+                        { id: 'b', t: "Xác suất hệ thống II hoạt động bình thường bằng: 0,9775", ans: 'D' },
+                        { id: 'c', t: "Hệ thống I bị hỏng bằng: 0,5775", ans: 'S' },
+                        { id: 'd', t: "Cả hai hệ thống bị hỏng bằng: $\\approx 0,02624$", ans: 'S' }
+                    ],
+                    sol: "Hệ II (song song) hỏng khi cả 2 hỏng: $0,15 \\times 0,15 = 0,0225$ (a-Đúng). Hệ II hoạt động = $1 - 0,0225 = 0,9775$ (b-Đúng).<br>Hệ I (nối tiếp) hỏng khi ít nhất 1 bóng hỏng = $1 - P(\\text{cả 2 sáng}) = 1 - (0,85 \\times 0,85) = 1 - 0,7225 = 0,2775$. Đề cho 0,5775 là Sai (c-Sai).<br>Cả 2 hỏng = $0,0225 \\times 0,2775 = 0,00624375$ (d-Sai)."
+                },
+                {
+                    id: 33, 
+                    text: "Gieo đồng xu A (cân đối) và đồng xu B (xác suất Sấp gấp 3 Ngửa). Xác suất để:",
+                    statements: [
+                        { id: 'a', t: "Đồng xu A xuất hiện mặt ngửa bằng: $\\frac{1}{2}$", ans: 'D' },
+                        { id: 'b', t: "Đồng xu B xuất hiện mặt ngửa bằng: $\\frac{1}{4}$", ans: 'D' },
+                        { id: 'c', t: "Gieo hai đồng xu 1 lần cả hai đều ngửa bằng: $\\frac{1}{12}$", ans: 'S' },
+                        { id: 'd', t: "Gieo hai đồng xu 2 lần thì cả hai đồng đều ngửa bằng: $\\frac{1}{32}$", ans: 'S' }
+                    ],
+                    sol: "Đồng A: P(N) = 1/2. Đồng B: P(S)=3/4, P(N)=1/4.<br>(a) Đ; (b) Đ.<br>(c) Cả 2 ngửa 1 lần = $1/2 \\times 1/4 = 1/8 \\neq 1/12$ (Sai).<br>(d) Gieo 2 lần cả 2 đều ngửa (4 đồng đều ngửa) = $(1/8)^2 = 1/64 \\neq 1/32$ (Sai)."
+                },
+                {
+                    id: 34, 
+                    text: "Hộp có 6 bút xanh và 4 bút đỏ. Lấy đồng thời 3 bút. A = \"3 bút xanh\", B = \"3 bút đỏ\". Khi đó:",
+                    statements: [
+                        { id: 'a', t: "Có 30 kết quả thuận lợi cho biến cố A", ans: 'S' },
+                        { id: 'b', t: "Có 4 kết quả thuận lợi cho biến cố B", ans: 'D' },
+                        { id: 'c', t: "Xác suất của biến cố A bằng $\\frac{1}{6}$", ans: 'D' },
+                        { id: 'd', t: "Xác suất của biến cố B bằng $\\frac{1}{30}$", ans: 'D' }
+                    ],
+                    sol: "Không gian mẫu $n(\\Omega) = C_{10}^3 = 120$.<br>(a) $n(A) = C_6^3 = 20 \\neq 30$ (Sai).<br>(b) $n(B) = C_4^3 = 4$ (Đúng).<br>(c) $P(A) = 20/120 = 1/6$ (Đúng).<br>(d) $P(B) = 4/120 = 1/30$ (Đúng)."
+                },
+                {
+                    id: 35, 
+                    text: "Hộp 1 có 8 bi (xanh, đỏ), hộp 2 có 2 bi xanh và một số bi đỏ. Chọn mỗi hộp 2 bi. P(2 xanh H1) = 3/28. P(2 xanh H2) = 1/15. Khi đó:",
+                    statements: [
+                        { id: 'a', t: "Xác suất chọn hai bi xanh ở H1 và hai bi xanh ở H2 bằng $\\frac{1}{140}$", ans: 'D' },
+                        { id: 'b', t: "Xác suất chọn hai bi đỏ ở H1 bằng $\\frac{1}{28}$", ans: 'S' },
+                        { id: 'c', t: "Xác suất chọn hai bi xanh H1 và hai bi đỏ H2 bằng $\\frac{3}{70}$", ans: 'D' },
+                        { id: 'd', t: "Xác suất chọn ít nhất một bi màu xanh bằng $\\frac{6}{7}$", ans: 'D' }
+                    ],
+                    sol: "Giải: $C_x^2 / C_8^2 = 3/28 \\Rightarrow C_x^2 = 3 \\Rightarrow x=3$ (H1: 3 xanh, 5 đỏ).<br>$C_2^2 / C_{2+y}^2 = 1/15 \\Rightarrow C_{2+y}^2 = 15 \\Rightarrow 2+y = 6$ (H2: 2 xanh, 4 đỏ).<br>(a) $3/28 \\times 1/15 = 1/140$ (Đúng).<br>(b) P(2 đỏ H1) = $C_5^2 / 28 = 10/28 = 5/14 \\neq 1/28$ (Sai).<br>(c) P(2 đỏ H2) = $C_4^2 / C_6^2 = 6/15 = 2/5$. P(2X H1 & 2Đ H2) = $3/28 \\times 2/5 = 6/140 = 3/70$ (Đúng).<br>(d) P(ít nhất 1 xanh) = $1 - P(\\text{cả 4 đỏ}) = 1 - (5/14 \\times 2/5) = 1 - 1/7 = 6/7$ (Đúng)."
+                }
+            ],
+            partC: [
+                {
+                    id: 36, text: "Trong phép thử T, cho các biến cố A và B độc lập nhau. Xét các khẳng định:<br>(I): A và B không đồng thời xảy ra.<br>(II): $P(AB)=P(A).P(B)$.<br>(III): $P(AB)=P(A)+P(B)$.<br>Số khẳng định đúng trong các khẳng định trên là",
+                    correct: "1", sol: "Khẳng định (I) sai vì đó là định nghĩa của hai biến cố xung khắc. Khẳng định (II) đúng theo định nghĩa biến cố độc lập. Khẳng định (III) sai. Có 1 khẳng định đúng."
+                },
+                {
+                    id: 37, text: "Trong một hộp đựng 10 quả bóng xanh và vàng. Chọn ngẫu nhiên 2 quả bóng, xem màu rồi trả lại. Lặp lại 2 lần. Xác suất chọn được 2 xanh trong 1 lần rút là $1/15$. Số kết quả thuận lợi cho biến cố chọn được 4 quả vàng trong phép thử là",
+                    correct: "441", sol: "Trong 1 lần rút: $P(2X) = C_x^2 / C_{10}^2 = 1/15 \\Rightarrow C_x^2 = 3 \\Rightarrow$ Có 3 xanh, 7 vàng.<br>Số cách rút được 2 vàng trong 1 lần = $C_7^2 = 21$.<br>Do rút hoàn lại 2 lần để được 4 quả vàng (nghĩa là cả 2 lần đều rút 2 vàng): Số kết quả thuận lợi = $21 \\times 21 = 441$."
+                },
+                {
+                    id: 38, text: "Xét phép thử T, A và B độc lập. Biết $P(A)=0,4$ và $P(B)=0,5$. Xác suất của biến cố $A.\\overline{B}$ bằng",
+                    correct: "0.2", sol: "$P(A\\overline{B}) = P(A) \\times P(\\overline{B})$ (vì A, B độc lập). $= 0,4 \\times (1 - 0,5) = 0,4 \\times 0,5 = 0,2$."
+                },
+                {
+                    id: 39, text: "Hộp chứa 15 thẻ số 1 đến 15. Chọn ngẫu nhiên 1 thẻ. A = “Thẻ chẵn”, B = “Thẻ chia hết cho 3”. Đặt $p = P(AB)$ thì $p$ bằng bao nhiêu? (làm tròn đến số thập phân thứ 3)",
+                    correct: "0.133", sol: "A là số chẵn từ 1-15, B là số chia hết cho 3. $AB$ là số vừa chẵn vừa chia hết cho 3 (chia hết cho 6) $\\Rightarrow AB = \\{6, 12\\}$.<br>$P(AB) = 2/15 \\approx 0,1333...$ làm tròn 0.133."
+                },
+                {
+                    id: 40, text: "A và B là hai biến cố độc lập. Biết $P(A)+P(B)=1,1$ và $P(AB)=0,3$. Xác suất của biến cố $A \\cup B$ là",
+                    correct: "0.8", sol: "Theo quy tắc cộng xác suất: $P(A \\cup B) = P(A) + P(B) - P(AB) = 1,1 - 0,3 = 0,8$."
+                },
+                {
+                    id: 41, text: "Bệnh truyền nhiễm có xác suất lây là 0,75 nếu không đeo khẩu trang và 0,05 nếu có đeo. Ông X tiếp xúc 2 lần (1 đeo, 1 không). Xác suất bị bệnh do lây là bao nhiêu? (Làm tròn phần mười)",
+                    correct: "0.8", sol: "Ông X bị bệnh nếu lây ở ít nhất 1 lần. Chuyển sang biến cố đối: Không lây ở cả 2 lần.<br>$P(\\text{Không bị}) = (1 - 0,75) \\times (1 - 0,05) = 0,25 \\times 0,95 = 0,2375$.<br>$P(\\text{Bị bệnh}) = 1 - 0,2375 = 0,7625$. Làm tròn phần mười là 0,8."
+                },
+                {
+                    id: 42, text: "Tung đồng thời đồng xu và xúc xắc 12 mặt (1-12). Tính xác suất xuất hiện mặt ngửa và mặt là bội của 3. (Làm tròn đến phần mười)",
+                    correct: "0.2", sol: "Mặt ngửa: $P = 1/2$. Bội của 3 trong 12 mặt là {3, 6, 9, 12} $\\Rightarrow P = 4/12 = 1/3$.<br>$P(\\text{Cả 2}) = 1/2 \\times 1/3 = 1/6 \\approx 0,166...$. Làm tròn phần mười là 0,2."
+                },
+                {
+                    id: 43, text: "Hai xạ thủ bắn độc lập. Xác suất người 1 trúng = $\\frac{1}{2}$, người 2 trúng = $\\frac{1}{3}$. Tính xác suất người 1 trúng, người 2 trượt. (Làm tròn phần mười)",
+                    correct: "0.3", sol: "$P = P(1\\text{ trúng}) \\times P(2\\text{ trượt}) = \\frac{1}{2} \\times \\left(1 - \\frac{1}{3}\\right) = \\frac{1}{2} \\times \\frac{2}{3} = \\frac{1}{3} \\approx 0,333...$. Làm tròn là 0,3."
+                },
+                {
+                    id: 44, text: "5 cầu thủ sút luân lưu với xác suất trúng là 0,8; 0,8; 0,76; 0,72; 0,68. Tìm xác suất chỉ cầu thủ cuối trượt. (Làm tròn phần mười)",
+                    correct: "0.1", sol: "Chỉ cầu thủ cuối trượt nghĩa là 4 người đầu trúng, người 5 trượt.<br>$P = 0,8 \\times 0,8 \\times 0,76 \\times 0,72 \\times (1 - 0,68) = 0,64 \\times 0,76 \\times 0,72 \\times 0,32 \\approx 0,112...$. Làm tròn là 0,1."
+                },
+                {
+                    id: 45, text: "Ba bóng đèn có xác suất hỏng là 0,05; 0,04; 0,03. Cần 1 bóng sáng để làm bài. Xác suất để có thể làm bài có dạng $\\frac{4abc7}{50000}$. Tính $S=a.b-c$",
+                    correct: "72", sol: "Xác suất làm được bài (ít nhất 1 bóng sáng) = $1 - P(\\text{cả 3 hỏng}) = 1 - (0,05 \\times 0,04 \\times 0,03) = 1 - 0,00006 = 0,99994$.<br>Đưa về mẫu $50000$: $0,99994 = \\frac{99994}{100000} = \\frac{49997}{50000}$.<br>Suy ra $4abc7 = 49997 \\Rightarrow a=9, b=9, c=9$.<br>$S = a \\times b - c = 9 \\times 9 - 9 = 81 - 9 = 72$."
+                }
+            ]
+        };
+
+        const answers = { partA: {}, partB: {}, partC: {} };
+
+        function renderQuiz() {
+            const container = document.getElementById('quiz-container');
+            let html = '';
+
+            // PART A
+            html += `<h2 class="text-2xl font-bold text-gray-800 border-b-2 border-blue-500 pb-2 mb-6 mt-4">Phần A: Câu hỏi trắc nghiệm nhiều phương án</h2>`;
+            quizData.partA.forEach((q, idx) => {
+                html += `
+                <div class="mb-8 p-5 bg-gray-50 rounded-lg shadow-sm border border-gray-100" id="qA-${q.id}">
+                    <p class="font-semibold text-lg mb-3 math-text"><span class="text-blue-600">Câu ${q.id}:</span> ${q.text}</p>
+                    <div class="space-y-2 pl-2">
+                        ${q.options.map((opt, oIdx) => `
+                            <div class="flex items-start">
+                                <input type="radio" id="A-${q.id}-${oIdx}" name="A-${q.id}" value="${oIdx}" class="radio-custom mt-1.5 w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500" onchange="answers.partA[${q.id}] = ${oIdx}">
+                                <label for="A-${q.id}-${oIdx}" class="ml-3 block text-gray-700 w-full p-2 rounded cursor-pointer transition hover:bg-gray-100 math-text">${opt}</label>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="solution-box mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-sm text-gray-700 math-text">
+                        <strong>Lời giải:</strong><br>${q.sol}
+                    </div>
+                </div>`;
+            });
+
+            // PART B
+            html += `<h2 class="text-2xl font-bold text-gray-800 border-b-2 border-green-500 pb-2 mb-6 mt-10">Phần B: Câu hỏi trắc nghiệm Đúng/Sai</h2>`;
+            quizData.partB.forEach((q, idx) => {
+                answers.partB[q.id] = {};
+                html += `
+                <div class="mb-8 p-5 bg-gray-50 rounded-lg shadow-sm border border-gray-100" id="qB-${q.id}">
+                    <p class="font-semibold text-lg mb-4 math-text"><span class="text-green-600">Câu ${q.id}:</span> ${q.text}</p>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse tf-table bg-white">
+                            <thead>
+                                <tr class="bg-gray-100">
+                                    <th class="w-2/3">Mệnh đề</th>
+                                    <th class="w-1/6 text-center">Đúng</th>
+                                    <th class="w-1/6 text-center">Sai</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${q.statements.map((stmt) => `
+                                    <tr>
+                                        <td class="math-text">(${stmt.id}) ${stmt.t}</td>
+                                        <td class="text-center align-middle">
+                                            <input type="radio" name="B-${q.id}-${stmt.id}" value="D" class="w-5 h-5 text-blue-600" onchange="answers.partB[${q.id}]['${stmt.id}'] = 'D'">
+                                        </td>
+                                        <td class="text-center align-middle">
+                                            <input type="radio" name="B-${q.id}-${stmt.id}" value="S" class="w-5 h-5 text-red-600" onchange="answers.partB[${q.id}]['${stmt.id}'] = 'S'">
+                                        </td>
+                                    </tr>
+                                `).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="solution-box mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-sm text-gray-700 math-text">
+                        <strong>Lời giải:</strong><br>${q.sol}
+                    </div>
+                </div>`;
+            });
+
+            // PART C
+            html += `<h2 class="text-2xl font-bold text-gray-800 border-b-2 border-purple-500 pb-2 mb-6 mt-10">Phần C: Câu hỏi trả lời ngắn</h2>`;
+            quizData.partC.forEach((q, idx) => {
+                html += `
+                <div class="mb-8 p-5 bg-gray-50 rounded-lg shadow-sm border border-gray-100" id="qC-${q.id}">
+                    <p class="font-semibold text-lg mb-4 math-text"><span class="text-purple-600">Câu ${q.id}:</span> ${q.text}</p>
+                    <div class="flex items-center space-x-3">
+                        <label class="font-bold text-gray-700">Điền đáp số:</label>
+                        <input type="text" id="inputC-${q.id}" class="border-2 border-gray-300 rounded-lg px-4 py-2 w-32 focus:outline-none focus:border-purple-500 font-bold text-center" oninput="answers.partC[${q.id}] = this.value">
+                    </div>
+                    <div class="solution-box mt-4 p-4 bg-yellow-50 border-l-4 border-yellow-400 text-sm text-gray-700 math-text">
+                        <strong>Lời giải:</strong><br>${q.sol}
+                    </div>
+                </div>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function showModal() {
+            document.getElementById('submit-modal').classList.remove('hidden');
+        }
+
+        function hideModal() {
+            document.getElementById('submit-modal').classList.add('hidden');
+        }
+
+        function submitQuiz() {
+            hideModal();
+            let totalScore = 0;
+
+            // Chấm Phần A (0.25đ / câu)
+            quizData.partA.forEach(q => {
+                const qDiv = document.getElementById(`qA-${q.id}`);
+                qDiv.classList.add('show-solution');
+                const userAns = answers.partA[q.id];
+                
+                // Highlight correct answer
+                const correctLabel = document.querySelector(`label[for="A-${q.id}-${q.correct}"]`);
+                if (correctLabel) correctLabel.innerHTML += ' <span class="text-green-600 font-bold ml-2">✓ Đúng</span>';
+
+                if (userAns !== undefined) {
+                    if (userAns === q.correct) {
+                        totalScore += 0.25;
+                    } else {
+                        const wrongLabel = document.querySelector(`label[for="A-${q.id}-${userAns}"]`);
+                        if (wrongLabel) wrongLabel.innerHTML += ' <span class="text-red-500 font-bold ml-2">✗ Sai</span>';
+                    }
+                }
+            });
+
+            // Chấm Phần B
+            quizData.partB.forEach(q => {
+                const qDiv = document.getElementById(`qB-${q.id}`);
+                qDiv.classList.add('show-solution');
+                let correctCount = 0;
+
+                q.statements.forEach(stmt => {
+                    const userAns = answers.partB[q.id]?.[stmt.id];
+                    
+                    // Highlight rows
+                    const trs = qDiv.querySelectorAll('tbody tr');
+                    const row = Array.from(trs).find(r => r.textContent.includes(`(${stmt.id})`));
+                    
+                    if (userAns === stmt.ans) {
+                        correctCount++;
+                        if (row) row.classList.add('bg-green-50');
+                    } else if (userAns) {
+                        if (row) row.classList.add('bg-red-50');
+                    }
+                    
+                    // Thêm chữ màu đúng/sai vào mệnh đề
+                    if (row) {
+                       const td = row.querySelector('td:first-child');
+                       td.innerHTML += ` <span class="font-bold text-blue-600 text-sm">(Đáp án: ${stmt.ans})</span>`;
+                    }
+                });
+
+                if (correctCount === 4) totalScore += 1;
+                else if (correctCount === 3) totalScore += 0.5;
+                else if (correctCount === 2) totalScore += 0.25;
+                else if (correctCount === 1) totalScore += 0.1;
+            });
+
+            // Chấm Phần C
+            quizData.partC.forEach(q => {
+                const qDiv = document.getElementById(`qC-${q.id}`);
+                qDiv.classList.add('show-solution');
+                const userAns = answers.partC[q.id]?.trim();
+                const inputEl = document.getElementById(`inputC-${q.id}`);
+                inputEl.disabled = true;
+
+                if (userAns && userAns === q.correct) {
+                    totalScore += 1;
+                    inputEl.classList.add('correct-input');
+                } else {
+                    inputEl.classList.add('wrong-input');
+                    // Hiển thị đáp án đúng
+                    const label = qDiv.querySelector('label');
+                    label.innerHTML += ` <span class="text-green-600 font-bold ml-2">(Đáp án đúng: ${q.correct})</span>`;
+                }
+            });
+
+            // Cập nhật điểm
+            document.getElementById('final-score').innerText = totalScore.toFixed(2);
+            document.getElementById('score-display').classList.remove('hidden');
+            document.getElementById('btn-submit').classList.add('hidden');
+
+            // Scroll lên đầu trang
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            // Re-render MathJax
+            MathJax.typesetPromise();
+        }
+
+        // Khởi tạo app
+        window.onload = () => {
+            renderQuiz();
+            MathJax.typesetPromise();
+        };
+    </script>
+</body>
+</html>
